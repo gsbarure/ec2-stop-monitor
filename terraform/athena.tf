@@ -29,19 +29,19 @@ resource "aws_glue_catalog_table" "ec2_stop_events" {
   table_type    = "EXTERNAL_TABLE"
 
   parameters = {
-    "classification"              = "json"
-    "compressionType"             = "none"
-    "typeOfData"                  = "file"
-    "projection.enabled"          = "true"
-    "projection.year.type"        = "integer"
-    "projection.year.range"       = "2024,2030"
-    "projection.month.type"       = "integer"
-    "projection.month.range"      = "1,12"
-    "projection.month.digits"     = "2"
-    "projection.day.type"         = "integer"
-    "projection.day.range"        = "1,31"
-    "projection.day.digits"       = "2"
-    "storage.location.template"   = "s3://${aws_s3_bucket.monitoring.bucket}/events/$${year}/$${month}/$${day}"
+    "classification"            = "json"
+    "compressionType"           = "none"
+    "typeOfData"                = "file"
+    "projection.enabled"        = "true"
+    "projection.year.type"      = "integer"
+    "projection.year.range"     = "2024,2030"
+    "projection.month.type"     = "integer"
+    "projection.month.range"    = "1,12"
+    "projection.month.digits"   = "2"
+    "projection.day.type"       = "integer"
+    "projection.day.range"      = "1,31"
+    "projection.day.digits"     = "2"
+    "storage.location.template" = "s3://${aws_s3_bucket.monitoring.bucket}/events/$${year}/$${month}/$${day}"
   }
 
   partition_keys {
@@ -70,12 +70,33 @@ resource "aws_glue_catalog_table" "ec2_stop_events" {
       }
     }
 
-    columns { name = "event_name";   type = "string" }
-    columns { name = "event_source"; type = "string" }
-    columns { name = "event_time";   type = "string" }
-    columns { name = "region";       type = "string" }
-    columns { name = "username";     type = "string" }
-    columns { name = "instance_ids"; type = "array<string>" }
-    columns { name = "processed_at"; type = "string" }
+    columns {
+      name = "event_name"
+      type = "string"
+    }
+    columns {
+      name = "event_source"
+      type = "string"
+    }
+    columns {
+      name = "event_time"
+      type = "string"
+    }
+    columns {
+      name = "region"
+      type = "string"
+    }
+    columns {
+      name = "username"
+      type = "string"
+    }
+    columns {
+      name = "instance_ids"
+      type = "array<string>"
+    }
+    columns {
+      name = "processed_at"
+      type = "string"
+    }
   }
 }
