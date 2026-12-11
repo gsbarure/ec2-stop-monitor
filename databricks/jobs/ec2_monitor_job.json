@@ -1,0 +1,64 @@
+{
+  "name": "ec2-stop-monitor-pipeline",
+  "description": "Processes EC2 stop events through Bronze, Silver and Gold Delta Lake layers",
+  "max_concurrent_runs": 1,
+  "tasks": [
+    {
+      "task_key": "bronze_ingest",
+      "notebook_task": {
+        "notebook_path": "/ec2-stop-monitor/bronze_ingest",
+        "base_parameters": {
+          "s3_source_path": "s3://ec2-stop-monitor-test-652245752236/events/",
+          "delta_bronze_path": "/mnt/ec2-monitor/bronze/ec2_stop_events",
+          "processing_date": ""
+        }
+      },
+      "new_cluster": {
+        "spark_version": "14.3.x-scala2.12",
+        "node_type_id": "i3.xlarge",
+        "num_workers": 1,
+        "aws_attributes": { "availability": "SPOT", "spot_bid_price_percent": 100 },
+        "autotermination_minutes": 20
+      },
+      "timeout_seconds": 600
+    },
+    {
+      "task_key": "silver_transform",
+      "depends_on": [{"task_key": "bronze_ingest"}],
+      "notebook_task": {
+        "notebook_path": "/ec2-stop-monitor/silver_transform",
+        "base_parameters": {
+          "delta_bronze_path": "/mnt/ec2-monitor/bronze/ec2_stop_events",
+          "delta_silver_path": "/mnt/ec2-monitor/silver/ec2_stop_events"
+        }
+      },
+      "new_cluster": {
+        "spark_version": "14.3.x-scala2.12",
+        "node_type_id": "i3.xlarge",
+        "num_workers": 1,
+        "aws_attributes": { "availability": "SPOT", "spot_bid_price_percent": 100 },
+        "autotermination_minutes": 20
+      },
+      "timeout_seconds": 600
+    },
+    {
+      "task_key": "gold_aggregate",
+      "depends_on": [{"task_key": "silver_transform"}],
+      "notebook_task": {
+        "notebook_path": "/ec2-stop-monitor/gold_aggregate",
+        "base_parameters": {
+          "delta_silver_path": "/mnt/ec2-monitor/silver/ec2_stop_events",
+          "delta_gold_path": "/mnt/ec2-monitor/gold"
+        }
+      },
+      "new_cluster": {
+        "spark_version": "14.3.x-scala2.12",
+        "node_type_id": "i3.xlarge",
+        "num_workers": 1,
+        "aws_attributes": { "availability": "SPOT", "spot_bid_price_percent": 100 },
+        "autotermination_minutes": 20
+      },
+      "timeout_seconds": 600
+    }
+  ]
+}

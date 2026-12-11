@@ -3,9 +3,11 @@
 *.tfstate
 *.tfstate.backup
 *.tfstate.lock.info
-.terraform.lock.hcl
 terraform.tfvars
-*.auto.tfvars
+secrets.auto.tfvars
+
+# Do NOT ignore .terraform.lock.hcl - it should be committed
+# ci.auto.tfvars is safe to commit - no secrets in it
 
 # Lambda build artifacts
 lambda/package/
@@ -21,6 +23,7 @@ venv/
 # Airflow
 airflow/logs/
 airflow/plugins/
+airflow/.env
 
 # Environment and secrets
 .env
