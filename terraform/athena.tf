@@ -64,9 +64,10 @@ resource "aws_glue_catalog_table" "ec2_stop_events" {
 
     ser_de_info {
       name                  = "JsonSerDe"
-      serialization_library = "org.openx.data.hive.JSONSerDe"
+      serialization_library = "org.apache.hive.hcatalog.data.JsonSerDe"
       parameters = {
-        "serialization.format" = "1"
+        "serialization.format"        = "1"
+        "ignore.malformed.json"       = "true"
       }
     }
 
