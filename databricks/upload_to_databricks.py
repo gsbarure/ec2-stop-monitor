@@ -27,6 +27,19 @@ PROJECT_ROOT  = Path(__file__).parent.parent
 NOTEBOOKS_DIR = PROJECT_ROOT / "databricks" / "notebooks"
 
 
+def create_folder(path):
+    """Create workspace folder, ignore if already exists."""
+    response = requests.post(
+        f"{DATABRICKS_HOST}/api/2.0/workspace/mkdirs",
+        headers=HEADERS,
+        json={"path": path},
+        timeout=30
+    )
+    if response.status_code not in (200, 404):
+        response.raise_for_status()
+    print(f"Folder ready: {path}")
+
+
 def upload_notebook(local_path, remote_path):
     with open(local_path, "rb") as f:
         content_b64 = base64.b64encode(f.read()).decode("utf-8")
@@ -48,6 +61,7 @@ def create_job():
 
 def main():
     print("Uploading notebooks...")
+    create_folder("/ec2-stop-monitor")
     for name, remote in [("bronze_ingest.py", "/ec2-stop-monitor/bronze_ingest"), ("silver_transform.py", "/ec2-stop-monitor/silver_transform"), ("gold_aggregate.py", "/ec2-stop-monitor/gold_aggregate")]:
         upload_notebook(NOTEBOOKS_DIR / name, remote)
     job_id = create_job()

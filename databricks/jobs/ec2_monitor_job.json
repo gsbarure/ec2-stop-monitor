@@ -9,16 +9,9 @@
         "notebook_path": "/ec2-stop-monitor/bronze_ingest",
         "base_parameters": {
           "s3_source_path": "s3://ec2-stop-monitor-test-652245752236/events/",
-          "delta_bronze_path": "/mnt/ec2-monitor/bronze/ec2_stop_events",
+          "delta_bronze_path": "s3://ec2-stop-monitor-test-652245752236/delta/bronze/ec2_stop_events",
           "processing_date": ""
         }
-      },
-      "new_cluster": {
-        "spark_version": "14.3.x-scala2.12",
-        "node_type_id": "i3.xlarge",
-        "num_workers": 1,
-        "aws_attributes": { "availability": "SPOT", "spot_bid_price_percent": 100 },
-        "autotermination_minutes": 20
       },
       "timeout_seconds": 600
     },
@@ -28,16 +21,9 @@
       "notebook_task": {
         "notebook_path": "/ec2-stop-monitor/silver_transform",
         "base_parameters": {
-          "delta_bronze_path": "/mnt/ec2-monitor/bronze/ec2_stop_events",
-          "delta_silver_path": "/mnt/ec2-monitor/silver/ec2_stop_events"
+          "delta_bronze_path": "s3://ec2-stop-monitor-test-652245752236/delta/bronze/ec2_stop_events",
+          "delta_silver_path": "s3://ec2-stop-monitor-test-652245752236/delta/silver/ec2_stop_events"
         }
-      },
-      "new_cluster": {
-        "spark_version": "14.3.x-scala2.12",
-        "node_type_id": "i3.xlarge",
-        "num_workers": 1,
-        "aws_attributes": { "availability": "SPOT", "spot_bid_price_percent": 100 },
-        "autotermination_minutes": 20
       },
       "timeout_seconds": 600
     },
@@ -47,16 +33,9 @@
       "notebook_task": {
         "notebook_path": "/ec2-stop-monitor/gold_aggregate",
         "base_parameters": {
-          "delta_silver_path": "/mnt/ec2-monitor/silver/ec2_stop_events",
-          "delta_gold_path": "/mnt/ec2-monitor/gold"
+          "delta_silver_path": "s3://ec2-stop-monitor-test-652245752236/delta/silver/ec2_stop_events",
+          "delta_gold_path": "s3://ec2-stop-monitor-test-652245752236/delta/gold"
         }
-      },
-      "new_cluster": {
-        "spark_version": "14.3.x-scala2.12",
-        "node_type_id": "i3.xlarge",
-        "num_workers": 1,
-        "aws_attributes": { "availability": "SPOT", "spot_bid_price_percent": 100 },
-        "autotermination_minutes": 20
       },
       "timeout_seconds": 600
     }

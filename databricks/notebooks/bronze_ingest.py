@@ -1,12 +1,31 @@
 # Databricks notebook: Bronze Layer
 # Reads raw JSON from S3, writes to Delta Lake as-is
 
+import os
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import current_timestamp, input_file_name
 
 dbutils.widgets.text("s3_source_path", "s3://ec2-stop-monitor-test-652245752236/events/")
-dbutils.widgets.text("delta_bronze_path", "/mnt/ec2-monitor/bronze/ec2_stop_events")
+dbutils.widgets.text("delta_bronze_path", "s3://ec2-stop-monitor-test-652245752236/delta/bronze/ec2_stop_events")
 dbutils.widgets.text("processing_date", "")
+dbutils.widgets.text("aws_access_key", "")
+dbutils.widgets.text("aws_secret_key", "")
+
+S3_SOURCE    = dbutils.widgets.get("s3_source_path")
+BRONZE_PATH  = dbutils.widgets.get("delta_bronze_path")
+PROCESS_DATE = dbutils.widgets.get("processing_date")
+AWS_KEY      = dbutils.widgets.get("aws_access_key")
+AWS_SECRET   = dbutils.widgets.get("aws_secret_key")
+
+spark = SparkSession.builder.appName("EC2StopMonitor-Bronze").getOrCreate()
+
+# Configure S3 credentials if provided
+if AWS_KEY and AWS_SECRET:
+    spark.conf.set("fs.s3a.access.key", AWS_KEY)
+    spark.conf.set("fs.s3a.secret.key", AWS_SECRET)
+    spark.conf.set("fs.s3a.endpoint", "s3.amazonaws.com")
+    spark.conf.set("fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem")
+    spark.conf.set("fs.s3.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem")
 
 S3_SOURCE    = dbutils.widgets.get("s3_source_path")
 BRONZE_PATH  = dbutils.widgets.get("delta_bronze_path")
